@@ -1,0 +1,411 @@
+import { CourseModuleMeta, GrandStep, QuizQuestion } from '../types/course';
+
+export const GRAND_408_OVERVIEW_CAM = {
+  pos: [0, 16.8, 19.2] as [number, number, number],
+  target: [0, 0.2, 0.2] as [number, number, number],
+};
+
+export const GRAND_408_MODULE: CourseModuleMeta = {
+  id: 'grand_408',
+  code: '408',
+  title: '★ 408 四科融汇全景：150ms 搜索的一生',
+  shortTitle: '四科全景',
+  weightLabel: '150分总融汇',
+  accent: '#4f46e5',
+  cameraPos: GRAND_408_OVERVIEW_CAM.pos,
+  cameraTarget: GRAND_408_OVERVIEW_CAM.target,
+  tagline: '按下回车搜索 "avl" 到结果渲染上屏的 150ms：亲眼看见 COA × OS × CN × DS 四门课如何咬合成一台真正的现代计算机。',
+  summary:
+    '很多同学学完 408 四本书，却觉得它们是割裂的“背诵清单”。事实上，你在浏览器敲下回车的那 150 毫秒里，计组硬件中断、操作系统陷入调度与虚拟内存、计网 DNS/ARP/TCP/NAT/CIDR 跨机接力、数据结构 KMP/哈希/B+树/Dijkstra/堆排/哈夫曼压缩会像精密齿轮一样同时咬合运转。本沙盘用 12 步时间轴带你鸟瞰或跟踪 408 全栈的真实生命历程。',
+  sections: [
+    {
+      title: '① 四岛 3D 全栈总图谱（为什么必须同时学这 4 门？）',
+      points: [
+        '计组 COA（左下蓝岛 · 45 分）：提供算力与物理边界——CPU 流水线、ALU IEEE 754、TLB/Cache/DRAM 与 DMA 零拷贝通道。没有它，代码只是纸上的符号。',
+        '操作系统 OS（左上紫岛 · 35 分）：充当硬件大管家与公平调度者——TRAP Ring 3→0 隔绝权限、PCB 调度、虚拟分页与 Clock/LRU、PV 同步防死锁、UNIX i-node 与 SCAN 磁盘调度。',
+        '计算机网络 CN（中央桥 · 25 分）：把孤立单机连成全球协作系统——DNS 迭代查 IP、ARP 找网关 MAC、L2 交换机与 NAT/CIDR 转发、IPv4 分片、TCP 三次握手与 Reno 拥塞控制。',
+        '数据结构 DS（右侧绿岛 · 45 分）：决定软件能跑多快、省多少内存——KMP nextval 零回溯联想、散列表 O(1) 探测、B+ 树高扇出磁盘索引、Dijkstra 推荐、大根堆 Top-K 与哈夫曼压缩。',
+      ],
+    },
+    {
+      title: '② 408 真题最爱考的“跨科咬合点”',
+      points: [
+        'COA × OS：虚实地址联合转换（TLB 命中 vs 缺页异常处理 vs Cache 缺失），以及中断隐指令（硬件自动完成）与系统调用 TRAP 的权限边界。',
+        'COA × CN：DMA 周期挪用搬运以太网帧与 MTU/IPv4 头部字节对齐，减少 CPU 搬运开销与总线争用。',
+        'OS × DS：B+ 树节点大小直接对齐操作系统磁盘块（4KB）与 UNIX i-node 多级索引；多线程查索引需要 PV 信号量与银行家思想避免死锁。',
+        'DS × COA：数组顺序遍历契合空间局部性（高 Cache 命中率），而散列链地址法/指针跳转容易触发随机访存缺失；算法压缩与 IEEE 754 评分最终都落在 ALU 寄存器里。',
+      ],
+    },
+    {
+      title: '③ 150ms 搜索 "avl" 的全栈时间分解',
+      points: [
+        '0.01 ~ 0.30 ms（本机微秒级）：键盘 IRQ → TRAP 陷入内核 → TLB/页表/Cache 联查 → KMP/Hash 本地联想缓存命中判断。',
+        '18 ~ 68 ms（跨网毫秒级）：DNS UDP 53 解析 + ARP → TCP 三次握手与五层封装 → DMA 网卡发射 → 交换机/NAT/ISP CIDR 最长前缀转发与分片。',
+        '75 ~ 96 ms（云端算力级）：缺页调页 + i-node/SCAN 读盘 → PV 安全并发查 B+ 树索引与 Dijkstra 图谱 → 大根堆 Top-K + 快排 + IEEE 754 评分 + 哈夫曼压缩。',
+        '148 ms（回传闭环）：TCP Reno 拥塞窗口控流回传 → OS 双缓冲与 DMA 渲染上屏 → 2MSL 四次挥手释放连接。',
+      ],
+    },
+  ],
+  formulas: [
+    {
+      label: 'COA×OS · 虚实地址联查平均时间',
+      expr: 'T_eff = h_TLB·(t_TLB+t_M) + (1-h_TLB)·(t_TLB+2t_M) + p_pf·t_PF',
+      note: '缺页开销是 ms 级，远大于访存 ns 级',
+    },
+    {
+      label: 'CN · 端到端总时延（封装/传输/传播）',
+      expr: 'D_total = L/R + d/v + T_proc + T_queue',
+      note: '宽带主要降传输时延，物理距离决定传播时延',
+    },
+    {
+      label: 'CN · TCP 实际发送窗口上限',
+      expr: 'swnd = min(cwnd, rwnd)',
+      note: '同时受网络拥塞与接收端 OS 缓冲区制约',
+    },
+    {
+      label: 'DS×OS · m 阶 B+ 树磁盘读取上界',
+      expr: 'h ≤ ⌈log_⌈m/2⌉((N+1)/2)⌉ + 1',
+      note: '单节点对齐 OS 4KB 块以最大化扇出 m',
+    },
+    {
+      label: 'OS · 双缓冲流水处理总耗时',
+      expr: 'T_double = n·max(T, C) + M',
+      note: '对比单缓冲 n·max(T,C)+M（当 T>C 时近似并行）',
+    },
+  ],
+  pitfalls: [
+    {
+      title: '缺页异常（Page Fault）≠ Cache 缺失（Cache Miss）',
+      detail: 'Cache 缺失由硬件控制器自动调主存块，不切换进程且仍处于指令执行内；缺页异常由 OS 内核态缺页处理程序接管，需磁盘 I/O（ms 级），当前进程阻塞并触发重新调度，恢复后重新执行引发缺页的指令！',
+      level: 'high',
+    },
+    {
+      title: '硬件中断隐指令 ≠ TRAP 系统调用切换',
+      detail: '外设 IRQ（如键盘敲击）是异步外中断，CPU 在指令周期末尾检测，硬件“中断隐指令”自动关中断、压入 PC/PSW 并跳转向量入口；send() 系统调用是同步内中断（TRAP），由用户态程序主动发起以切换 Ring 3→Ring 0。',
+      level: 'high',
+    },
+    {
+      title: 'IPv4 分片偏移单位是 8 字节，不是 1 字节！',
+      detail: '跨网经 MTU 较小的链路时，除了最后一片，每片数据载荷长度必须是 8B 的整数倍，因为首部“片偏移”字段只占 13 位，单位为 8B（13+3=16 位覆盖 65535B 总长）。',
+      level: 'high',
+    },
+    {
+      title: 'DNS 迭代/递归默认用 UDP 53，而非 TCP',
+      detail: '短小一问一答的域名解析用 UDP 避免三次握手延迟；仅在响应超过 512B 或主从区域传送（AXFR）时才回退 TCP 53。',
+      level: 'medium',
+    },
+  ],
+  bridges: [
+    { target: 'cpu', label: '深入 COA · CPU 数据通路与 5 级流水线', reason: '掌握数据转发、Load-Use 停顿与硬布线/微程序控制' },
+    { target: 'os_mem', label: '深入 OS · 分页置换与 Belady 异常', reason: '亲手验证 FIFO / LRU / OPT / Clock 缺页对比' },
+    { target: 'cn_trans', label: '深入 CN · TCP 三次握手与 Reno 拥塞曲线', reason: '动态观察 cwnd 慢开始、快重传与 2MSL 挥手' },
+    { target: 'ds_balanced', label: '深入 DS · AVL / 红黑树 / B+ 树平衡', reason: '对比磁盘高扇出索引与内存自平衡旋转机制' },
+  ],
+  defaultLabHint: '点击上方「全景鸟瞰」或「镜头跟随」，沿 12 步时间轴亲历 150ms 全栈协同。',
+};
+
+export const GRAND_408_STEPS: GrandStep[] = [
+  {
+    index: 0,
+    timeLabel: '0.01 ms',
+    subjects: ['coa'],
+    title: '键盘 IRQ 硬中断与中断隐指令',
+    subtitle: '敲下回车键 → 8259A/APIC 发 INTR → 关中断、保 PC、转 ISR',
+    description:
+      '手指按下回车键的瞬间，键盘控制器拉高硬中断请求线 INTR。CPU 在当前指令周期结束时检测到中断请求，立即由硬件执行“中断隐指令”：关闭中断允许位、把断点和 PSW 压入内核栈、根据中断向量号将键盘中断服务程序（ISR）首址装入 PC，完成输入扫描码读取。',
+    why408Matters:
+      '计组教会你“硬件如何响应外部异步事件”。中断隐指令不是程序员写的汇编指令，而是硬件微操作自动完成的原子动作，确保断点不会在刚进 ISR 时被二次嵌套破坏。',
+    chapterRef: 'io',
+    chapterLabel: 'COA Ch07 · I/O 中断与 DMA',
+    highlightNodes: ['workstation', 'cpu'],
+    activePaths: ['coa_irq'],
+    cameraPos: [-6.8, 7.2, 11.2],
+    cameraTarget: [-6.8, 0.4, 2.7],
+  },
+  {
+    index: 1,
+    timeLabel: '0.05 ms',
+    subjects: ['os'],
+    title: 'send() 触发 TRAP 陷入 Ring 0 内核',
+    subtitle: '用户态浏览器 → 软中断 TRAP → 保存 PCB 上下文并切内核栈',
+    description:
+      '浏览器进程组装好搜索请求 `"GET /search?q=avl"` 后，自己没有权限直接操作网卡硬件，必须调用系统调用 `send()` 执行自愿内中断指令 TRAP（如 `syscall`）。CPU 特权级从 Ring 3 提升到 Ring 0，OS 接管控制权，记录进程 PCB 状态，必要时由调度器切换内核线程把数据拷入 Socket 发送缓冲区。',
+    why408Matters:
+      '操作系统存在的意义是“隔离与公平”。如果任意网页都能直接读写网卡和磁盘，一个恶意脚本就能瘫痪整台电脑；TRAP 门拱正是软件请求硬件资源的唯一安检口。',
+    chapterRef: 'os_proc',
+    chapterLabel: 'OS Ch01 · 进程状态与调度',
+    highlightNodes: ['trap', 'pcb'],
+    activePaths: ['coa_os'],
+    cameraPos: [-6.8, 7.4, 6.2],
+    cameraTarget: [-6.8, 0.4, -2.2],
+  },
+  {
+    index: 2,
+    timeLabel: '0.12 ms',
+    subjects: ['coa', 'os'],
+    title: 'TLB → 页表 → L1 Cache 虚实联查',
+    subtitle: 'COA×OS 核心联动 · 5 级流水线旁路转发无停顿执行',
+    description:
+      'OS 给浏览器分配的虚拟地址必须翻译成 DRAM 物理地址。硬件 MMU 先查 TLB 快表（命中仅需 1 拍），若未命中再走页表项查页框号（幸好本次页表有效位=1 未触发缺页）；得到物理地址后并行查 L1/L2 Cache，同时 5 级流水线依靠 EX/MEM→EX 旁路转发高速完成报文校验和计算。',
+    why408Matters:
+      '这是 408 大题最经典的“计组×操作系统”跨科融合题！记住三层速度差：TLB/Cache 是纳秒级硬件加速，页表在主存是几十纳秒，一旦 OS 判定缺页就得等毫秒级磁盘。',
+    chapterRef: 'memory',
+    chapterLabel: 'COA Ch03 · Cache / TLB / 主存',
+    highlightNodes: ['cpu', 'dram', 'vmem'],
+    activePaths: ['coa_mem', 'coa_os'],
+    cameraPos: [-5.6, 9.6, 12.6],
+    cameraTarget: [-6.4, 0.3, 0.4],
+  },
+  {
+    index: 3,
+    timeLabel: '0.30 ms',
+    subjects: ['ds'],
+    title: '本地 KMP 联想 + 哈希缓存探测',
+    subtitle: 'nextval 零回溯匹配输入关键词 · 开放定址散列表 O(1) 判重',
+    description:
+      '发网之前，浏览器引擎先用优化后的 KMP 算法（借助 `nextval` 数组消除主串指针回溯）在历史词条中检索 `"avl"` 联想提示，再用散列表探测本地 HTTP 缓存键是否存在。由于 `"avl"` 未命中或已过期，决定发起真正的远程网络检索。',
+    why408Matters:
+      '数据结构决定了“先算再发”的效率底线：暴力匹配退化为 O(nm)，而 KMP 保证最坏 O(n+m)；好的散列函数配合合适装填因子 α，能让 90% 的重复请求在 O(1) 时间内被本地拦截。',
+    chapterRef: 'ds_stack_kmp',
+    chapterLabel: 'DS Ch02 · KMP 与栈/队列',
+    highlightNodes: ['kmp', 'hash'],
+    activePaths: ['local_ds'],
+    cameraPos: [6.8, 7.6, 10.6],
+    cameraTarget: [6.8, 0.4, 2.8],
+  },
+  {
+    index: 4,
+    timeLabel: '18 ms',
+    subjects: ['cn'],
+    title: 'DNS 迭代解析 IP + ARP 找网关 MAC',
+    subtitle: 'UDP 53 查 www.408lab.cn → 广播 ARP 请求锁定默认网关二层地址',
+    description:
+      '应用层只认识域名 `www.408lab.cn`，传输层需要目标 IP，链路层需要下一跳 MAC！本机先向本地域名服务器发 UDP 53 报文，由它依次迭代询问根、`.cn` 顶级域与权威 DNS 服务器拿回目标 IP；随后发现目标 IP 不在同一子网，便在局域网广播 ARP 请求，获取默认网关路由器的 MAC 地址。',
+    why408Matters:
+      '计网用分层解耦了“你是谁（域名）→ 你在哪（IP）→ 下一脚踩哪（MAC）”。408 选择题常考 DNS 默认用 UDP、ARP 是跨协议的“网络层到链路层翻译官”。',
+    chapterRef: 'cn_app',
+    chapterLabel: 'CN Ch06 · DNS 与 HTTP',
+    highlightNodes: ['dns', 'nat', 'nic'],
+    activePaths: ['cn_dns', 'coa_cn'],
+    cameraPos: [-0.8, 9.2, 11.8],
+    cameraTarget: [-0.4, 0.4, -0.4],
+  },
+  {
+    index: 5,
+    timeLabel: '42 ms',
+    subjects: ['cn'],
+    title: 'TCP 三次握手与五层协议套壳封装',
+    subtitle: 'SYN → SYN+ACK → ACK 建立双端序列号 · HTTP/TCP/IP/Ethernet 封装',
+    description:
+      '为保证搜索结果一个字节都不丢、不乱序，客户端与云端 408 服务器执行 TCP 三次握手（同步初始序号 ISN 并协商接收窗口 `rwnd`）。随后 HTTP GET 报文自顶向下穿过传输层加 20B TCP 首部、网络层加 20B IPv4 首部、链路层加 14B 以太网帧头 + 4B FCS 帧尾，整装待发。',
+    why408Matters:
+      '为什么不能两次握手？为了防止历史失效连接请求突然到达服务器造成资源浪费！五层套壳思想则是计网全部计算题（有效载荷利用率、MTU 限制）的根基。',
+    chapterRef: 'cn_trans',
+    chapterLabel: 'CN Ch05 · TCP 握手与拥塞控制',
+    highlightNodes: ['switch', 'nat', 'isp', 'server'],
+    activePaths: ['coa_cn', 'cn_backbone'],
+    cameraPos: [1.6, 9.8, 13.6],
+    cameraTarget: [1.2, 0.4, -0.2],
+  },
+  {
+    index: 6,
+    timeLabel: '43 ms',
+    subjects: ['coa', 'cn'],
+    title: '网卡 DMA 周期挪用 + 物理层编码发射',
+    subtitle: 'COA×CN 核心联动 · 零拷贝直取 DRAM 帧数据 → 差分曼彻斯特/光纤脉冲',
+    description:
+      '如果让 CPU 一个字节一个字节把 1514B 以太网帧搬进网卡寄存器，宝贵的流水线算力就被彻底浪费了！于是 DMA 控制器申请总线“周期挪用”，趁 CPU 不访存的间隙直接从 DRAM 读取帧数据送入网卡；物理层再按信道编码（如曼彻斯特/4B5B）转成电/光脉冲射向网线。',
+    why408Matters:
+      '计组与计网在此汇合：高带宽网络（万兆/千兆）离开 DMA 零拷贝根本跑不满！只有硬件把搬运活包干，CPU 才能腾出手继续响应用户操作与协议解析。',
+    chapterRef: 'io',
+    chapterLabel: 'COA Ch07 · DMA 控制器',
+    highlightNodes: ['dram', 'nic', 'switch'],
+    activePaths: ['coa_mem', 'coa_cn'],
+    cameraPos: [-2.8, 8.2, 12.6],
+    cameraTarget: [-2.8, 0.4, 2.8],
+  },
+  {
+    index: 7,
+    timeLabel: '68 ms',
+    subjects: ['cn'],
+    title: 'L2 交换机 → NAT 网关 → ISP CIDR 分片',
+    subtitle: 'MAC 自学习单播 → NAPT 端口映射 → 最长前缀匹配与 8B 对齐分片',
+    description:
+      '以太网帧先经过 L2 交换机依据 MAC 转发表精准单播送达家用/校园 NAT 网关；NAT 将内网私有 IP+端口改写为公网 IP+新端口；随后 ISP 骨干路由器剥离旧帧头、查转发表执行 CIDR 最长前缀匹配（逐层 TTL 减 1），遇小 MTU 链路时按 8 字节偏移单位拆分 IPv4 分片送往云机房。',
+    why408Matters:
+      '408 第 47 题十有八九围绕“MAC 变不变？IP 变不变？NAT 端口怎么记？CIDR 选哪条？分片偏移量是多少？”展开——记住逐跳变 MAC、跨 NAT 变源 IP/端口、分片偏移 ÷ 8！',
+    chapterRef: 'cn_net',
+    chapterLabel: 'CN Ch04 · CIDR / IPv4 分片 / NAT',
+    highlightNodes: ['switch', 'nat', 'isp'],
+    activePaths: ['coa_cn', 'cn_backbone'],
+    cameraPos: [0.2, 8.0, 11.4],
+    cameraTarget: [0.0, 0.4, 0.3],
+  },
+  {
+    index: 8,
+    timeLabel: '75 ms',
+    subjects: ['os'],
+    title: '云端缺页中断调页 + i-node / SCAN 读盘',
+    subtitle: 'Clock/LRU 置换冷页 · UNIX 多级混合索引定位倒排文件 · 电梯调度磁头',
+    description:
+      '请求抵达云端服务器后，目标索引冷页暂未驻留内存，立即触发缺页异常（Page Fault）。OS 经 Clock/LRU 算法挑出冷页框换出，再按 UNIX i-node 直接/间接指针算出倒排索引文件所在的磁盘块号，并将 I/O 请求交给 SCAN 电梯调度器，避免磁头饥饿并最短化寻道距离读取磁盘。',
+    why408Matters:
+      '这里集中了 OS 下半本书最核心的两大考点：虚拟内存页置换（记住 FIFO 会出现 Belady 异常而 LRU 不会）与文件系统 i-node 最大文件容量 + 磁盘寻道计算！',
+    chapterRef: 'os_file',
+    chapterLabel: 'OS Ch05 · i-node 与磁盘调度',
+    highlightNodes: ['server', 'vmem', 'hdd'],
+    activePaths: ['cloud_os_disk'],
+    cameraPos: [0.6, 12.6, 15.8],
+    cameraTarget: [1.0, 0.3, -2.5],
+  },
+  {
+    index: 9,
+    timeLabel: '89 ms',
+    subjects: ['os', 'ds'],
+    title: 'PV 信号量并发 + B+ 树索引与图谱推荐',
+    subtitle: 'OS×DS 核心联动 · 读写锁防死锁 · 4KB 块对齐 B+ 树 · Dijkstra 关联词',
+    description:
+      '云端同时服务上万名考研学生查询：OS 通过 PV 信号量与加锁顺序规范（配合银行家安全检测思想）保证读写互斥不死锁；工作线程沿高扇出 B+ 树 3 次磁盘 I/O 即定位 `"avl"` 全部文档页链表，同时调用 Dijkstra 最短路径在知识点关系图上找出 `"LL/LR旋转 → 红黑树 → B+树"` 关联推荐。',
+    why408Matters:
+      '为什么数据库索引不用红黑树而用 B+ 树？因为红黑树太“瘦高”，每次指针跳转可能引发一次 OS 缺页/磁盘读！B+ 树把单节点塞满 OS 一个 4KB 磁盘块，扇出上百，树高仅 3~4 层。',
+    chapterRef: 'ds_balanced',
+    chapterLabel: 'DS Ch04 · AVL / 红黑树 / B+ 树',
+    highlightNodes: ['server', 'pv', 'btree', 'graph'],
+    activePaths: ['cloud_ds_index'],
+    cameraPos: [7.2, 8.6, 11.4],
+    cameraTarget: [6.8, 0.3, -0.5],
+  },
+  {
+    index: 10,
+    timeLabel: '96 ms',
+    subjects: ['ds', 'coa'],
+    title: '大根堆 Top-K + 浮点评分 + 哈夫曼压缩',
+    subtitle: 'DS×COA 核心联动 · 快排精排前 10 条 · ALU IEEE 754 打分 · 最优前缀编码',
+    description:
+      '检索出 10000 篇相关文档后，没必要全量 O(n log n) 排序！DS 引擎先用小/大根堆筛选 Top-K 候选，CPU ALU 执行 IEEE 754 单/双精度浮点加权（注意规格化与舍入误差）计算综合得分，再由快排精排前 10 条结果；最后利用哈夫曼树生成最优不等长前缀编码压缩 JSON 响应体。',
+    why408Matters:
+      '从算法复杂度优化（堆排 Top-K 仅 O(n log k)）到硬件浮点运算精度（IEEE 754 阶码移码偏移 127/1023），再到带权路径长度 WPL 最小的无损压缩，四科逻辑彻底闭环。',
+    chapterRef: 'ds_sort',
+    chapterLabel: 'DS Ch07 · 堆排序与快排',
+    highlightNodes: ['btree', 'heap', 'cpu', 'server'],
+    activePaths: ['cloud_ds_rank', 'cloud_return'],
+    cameraPos: [2.8, 11.4, 15.6],
+    cameraTarget: [2.0, 0.4, 0.6],
+  },
+  {
+    index: 11,
+    timeLabel: '148 ms',
+    subjects: ['cn', 'os', 'coa'],
+    title: 'TCP Reno 回传 + 双缓冲上屏 + 四次挥手',
+    subtitle: 'swnd = min(cwnd, rwnd) · OS 双缓冲与 DMA 渲染帧 · 2MSL 安全释放连接',
+    description:
+      '响应报文在 TCP Reno 拥塞控制（慢开始/拥塞避免/快恢复）护航下高速回传，同时受客户端 OS 接收缓冲区通告窗口 `rwnd` 约束。数据经网卡 DMA 送入主存，OS 用双缓冲机制交错接收与解析，交由浏览器光栅化渲染出完整 `"AVL 平衡二叉树"` 搜索结果页！闲置后双方完成四次挥手，客户端静等 2MSL 彻底告别这次 150ms 的奇妙旅程。',
+    why408Matters:
+      '恭喜你！此刻你已经把 408 全四科 150 分串成了一个不可分割的生命体：硬件提供根基，OS 管理秩序，网络打破孤岛，数据结构决定上限。',
+    chapterRef: 'cn_trans',
+    chapterLabel: 'CN Ch05 · Reno 拥塞控制与挥手',
+    highlightNodes: ['server', 'isp', 'nat', 'switch', 'nic', 'workstation'],
+    activePaths: ['cloud_return', 'coa_cn', 'coa_irq'],
+    cameraPos: GRAND_408_OVERVIEW_CAM.pos,
+    cameraTarget: GRAND_408_OVERVIEW_CAM.target,
+  },
+];
+
+export const GRAND_408_QUIZZES: QuizQuestion[] = [
+  {
+    id: 'grand-q1',
+    subjectId: 'coa',
+    moduleId: 'grand_408',
+    tag: 'COA×OS',
+    difficulty: '压轴',
+    question: '在浏览器访问虚拟地址时，下列哪一种情形会引起“当前进程阻塞并触发操作系统重新调度”，而不仅是硬件等待几个周期？',
+    options: [
+      'TLB 命中但 L1 Data Cache 未命中',
+      'TLB 未命中且页表有效位为 1（页已在主存）',
+      'TLB 未命中且页表有效位为 0（发生缺页异常 Page Fault）',
+      '5 级流水线遇到可旁路转发的 ALU-ALU 数据相关',
+    ],
+    answerIndex: 2,
+    explanation: 'Cache 缺失与 TLB 缺失（页已在主存）均只需访问纳秒级主存，进程不会让出 CPU；唯有页表有效位=0 触发缺页异常时，OS 需发起毫秒级磁盘调页 I/O 并阻塞当前进程、切换到其他就绪进程执行。',
+  },
+  {
+    id: 'grand-q2',
+    subjectId: 'coa',
+    moduleId: 'grand_408',
+    tag: 'COA×OS',
+    difficulty: '高频',
+    question: '关于“键盘敲击引发硬中断（IRQ）”与“浏览器调用 send() 触发系统调用（TRAP）”的比较，下列说法正确的是？',
+    options: [
+      '二者都由硬件“中断隐指令”自动关中断，且都属于异步外中断',
+      'IRQ 是异步外中断，TRAP 是同步内中断；两者都会涉及特权级切换到内核态',
+      'TRAP 执行时不需要保存断点和程序状态字 PSW',
+      'IRQ 返回后通常执行下一条指令，TRAP 返回后必然跳过一条指令',
+    ],
+    answerIndex: 1,
+    explanation: '外设 IRQ 来自 CPU 外部，属异步外中断；系统调用 TRAP 指令由程序主动触发，属同步内中断（陷阱）。二者都会通过硬件/内核机制从用户态切至内核态（Ring 3→Ring 0）并保存断点现场。',
+  },
+  {
+    id: 'grand-q3',
+    subjectId: 'cn',
+    moduleId: 'grand_408',
+    tag: 'CN×COA',
+    difficulty: '压轴',
+    question: '一个 3000B 的 IPv4 数据报（首部 20B，载荷 2980B）经 MTU=1420B 的链路分片时，除最后一片外每片数据载荷长度与第 2 片的“片偏移”字段值分别为？',
+    options: [
+      '1400B，175',
+      '1400B，1400',
+      '1392B，174',
+      '1420B，177',
+    ],
+    answerIndex: 0,
+    explanation: '可用数据空间 = MTU - 20 = 1400B，1400 恰好是 8 的整数倍（1400 ÷ 8 = 175），因此第 1 片载荷 1400B（偏移 0），第 2 片载荷 1400B（偏移 = 1400/8 = 175），第 3 片载荷 180B（偏移 = 2800/8 = 350，MF=0）。',
+  },
+  {
+    id: 'grand-q4',
+    subjectId: 'ds',
+    moduleId: 'grand_408',
+    tag: 'DS×OS',
+    difficulty: '高频',
+    question: '云端搜索引擎在硬盘上存储百万级倒排索引时，普遍选用 B+ 树而非红黑树作为主索引结构，最核心的跨学科原因是？',
+    options: [
+      'B+ 树在内存中比较键值的 CPU 周期数比红黑树更少',
+      'B+ 树节点大小对齐 OS 磁盘块（如 4KB），扇出高、树高极低，可大幅减少磁盘 I/O 次数',
+      '红黑树不支持范围查找且插入时会发生 Belady 异常',
+      'B+ 树不需要任何指针，因此不会占用虚拟地址空间',
+    ],
+    answerIndex: 1,
+    explanation: '磁盘 I/O 是毫秒级瓶颈，红黑树是二叉树导致树高高达 ~20 层；B+ 树非叶节点不存记录体，单节点对齐 OS 4KB 盘块可容纳上百个索引项，通常 3~4 次磁盘读取即可定位任意关键词并支持叶子链表顺序扫描。',
+  },
+  {
+    id: 'grand-q5',
+    subjectId: 'cn',
+    moduleId: 'grand_408',
+    tag: 'CN×OS',
+    difficulty: '高频',
+    question: '当 TCP 连接稳定传输搜素结果页面时，若客户端操作系统通告窗口 rwnd=6KB，服务器端拥塞窗口 cwnd=10KB（MSS=1KB），此时服务器发送窗口上限 swnd 是多少？',
+    options: [
+      '10KB，因为拥塞窗口决定最大吞吐率',
+      '16KB，二者叠加代表全双工总缓冲容量',
+      '6KB，因为 swnd = min(cwnd, rwnd)',
+      '5KB，因为必须预留一半防止产生死锁',
+    ],
+    answerIndex: 2,
+    explanation: 'TCP 流量控制（由接收端 OS 套接字缓冲区剩余空间 rwnd 决定）与拥塞控制（由网络状况 cwnd 决定）同时生效，发送端实际允许未确认在途数据上限严格取二者最小值：swnd = min(cwnd, rwnd) = 6KB。',
+  },
+  {
+    id: 'grand-q6',
+    subjectId: 'ds',
+    moduleId: 'grand_408',
+    tag: 'DS×COA',
+    difficulty: '压轴',
+    question: '在百万级数据中只取相关度最高的 Top-10 搜索结果，并结合硬件局部性优化效率，下列组合最合理的是？',
+    options: [
+      '用冒泡排序排完全部 100 万条数据后取前 10 条',
+      '将全部数据存入随机散落的链表并逐一比较',
+      '连续数组存储以提升空间局部性与 Cache 命中率 + 维护大小为 10 的小根堆（O(n log 10)）',
+      '先做全量归并排序再执行哈夫曼编码',
+    ],
+    answerIndex: 2,
+    explanation: '连续数组顺序扫描契合计组 Cache 行预取的空间局部性，大幅降低 Cache Miss 率；同时维护容量为 K=10 的小根堆（每次只淘汰当前最小者），时间复杂度仅 O(n log K) 且只需额外 O(K) 内存。',
+  },
+];
