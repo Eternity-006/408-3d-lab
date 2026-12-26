@@ -11,7 +11,7 @@
 ![Coverage](https://img.shields.io/badge/408%20全四科-150%2F150%20分-10b981?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)
 
-[核心亮点](#-核心亮点) · [四科 31 模块一览](#-四科-31-个-3d-交互模块一览) · [截图预览](#-界面预览) · [本地运行](#-本地开发与构建) · [部署上线](#-部署指南)
+[**🚀 在线体验（GitHub Pages）**](https://eternity-006.github.io/408-3d-lab/) · [核心亮点](#-核心亮点) · [四科 31 模块一览](#-四科-31-个-3d-交互模块一览) · [截图预览](#-界面预览) · [本地运行](#-本地开发与构建) · [部署上线](#-部署指南)
 
 </div>
 
@@ -136,6 +136,7 @@ npm run preview
 
 本项目为**纯前端静态站点**，打包后可直接托管到任意静态服务器或平台：
 
+- **GitHub Pages（已配置自动部署）**：已内置 [`.github/workflows/pages.yml`](.github/workflows/pages.yml)，每次推送 `main` 分支后自动以 `VITE_BASE_PATH=/408-3d-lab/` 构建并发布至 <https://eternity-006.github.io/408-3d-lab/>（首次使用请在仓库 `Settings → Pages → Source` 选择 **GitHub Actions**）。
 - **阿里云 ECS + Nginx（推荐国内访问）**：详见 [deploy/DEPLOY_ALIYUN.md](deploy/DEPLOY_ALIYUN.md)，已内置开启 Gzip 与静态资源 1 年强缓存的 [deploy/nginx.conf](deploy/nginx.conf)。
 - **Vercel / Cloudflare Pages / Netlify**：直接关联 GitHub 仓库，构建命令填 `npm run build`，输出目录填 `dist` 即可零配置上线。
 
