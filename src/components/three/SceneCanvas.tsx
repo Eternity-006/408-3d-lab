@@ -10,6 +10,7 @@ import {
   Pause,
   Play,
   RotateCcw,
+  Sparkles,
   Tag,
   Waves,
   X,
@@ -21,6 +22,7 @@ import { simulatePipeline } from '../../utils/pipelineSim';
 import { calcChannelCapacity, matchLongestPrefix, simulateTcpReno } from '../../utils/cnSim';
 import { CameraRig } from './shared/CameraRig';
 import { FluidStudioFloor } from './shared/FluidStudioFloor';
+import { ParticleField3D } from './shared/ParticleField3D';
 import { OverviewScene } from './scenes/OverviewScene';
 import { AluDataScene } from './scenes/AluDataScene';
 import { MemoryScene } from './scenes/MemoryScene';
@@ -396,11 +398,13 @@ export const SceneCanvas: React.FC = () => {
   const theme = useAppStore((s) => s.theme);
   const showLabels = useAppStore((s) => s.showLabels);
   const fluidBg = useAppStore((s) => s.fluidBg);
+  const particleBg = useAppStore((s) => s.particleBg);
   const explodedView = useAppStore((s) => s.explodedView);
   const isPlaying = useAppStore((s) => s.isPlaying);
   const inspectedComponent = useAppStore((s) => s.inspectedComponent);
   const setShowLabels = useAppStore((s) => s.setShowLabels);
   const setFluidBg = useAppStore((s) => s.setFluidBg);
+  const setParticleBg = useAppStore((s) => s.setParticleBg);
   const setExplodedView = useAppStore((s) => s.setExplodedView);
   const setIsPlaying = useAppStore((s) => s.setIsPlaying);
   const setInspectedComponent = useAppStore((s) => s.setInspectedComponent);
@@ -430,17 +434,17 @@ export const SceneCanvas: React.FC = () => {
   };
 
   const isDark = theme === 'dark';
-  const fogHex = isDark ? '#090c12' : '#eaeef4';
+  const fogHex = isDark ? '#080a0e' : '#ecefe9';
   const accentHex =
     activeModule === 'grand_408'
-      ? isDark ? '#818cf8' : '#4f46e5'
+      ? isDark ? '#e2e8f0' : '#111418'
       : activeSubject === 'ds'
-        ? isDark ? '#34d399' : '#059669'
+        ? isDark ? '#34d399' : '#047857'
         : activeSubject === 'os'
-          ? isDark ? '#a78bfa' : '#7c3aed'
+          ? isDark ? '#a78bfa' : '#6d28d9'
           : activeSubject === 'cn'
-            ? isDark ? '#fbbf24' : '#d97706'
-            : isDark ? '#60a5fa' : '#2563eb';
+            ? isDark ? '#fbbf24' : '#b45309'
+            : isDark ? '#60a5fa' : '#1d4ed8';
   const isGrand = activeModule === 'grand_408';
 
   return (
@@ -518,6 +522,17 @@ export const SceneCanvas: React.FC = () => {
           maskRadiusZ={isGrand ? 6.4 : 5.0}
         />
 
+        {/* Interactive GPU Particle Flow Field & Micro-Filament Constellation */}
+        <ParticleField3D
+          isDark={isDark}
+          accentHex={accentHex}
+          enabled={particleBg}
+          isGrand={isGrand}
+          isMobile={isMobile}
+          maskRadiusX={isGrand ? 11.4 : 7.6}
+          maskRadiusZ={isGrand ? 6.7 : 5.2}
+        />
+
         <CameraRig />
       </Canvas>
 
@@ -585,6 +600,21 @@ export const SceneCanvas: React.FC = () => {
               <span className="hidden sm:inline">{fluidBg ? '流体开' : '流体关'}</span>
             </button>
 
+            <span className="w-px h-3.5 bg-slate-900/10 dark:bg-white/10" />
+
+            <button
+              onClick={() => setParticleBg(!particleBg)}
+              className={`h-7 px-2.5 rounded-full text-[11.5px] font-medium flex items-center gap-1.5 ${
+                particleBg
+                  ? 'text-accent bg-accent/10'
+                  : 'text-slate-500 dark:text-slate-400 hover:bg-slate-900/[0.06] dark:hover:bg-white/[0.08]'
+              }`}
+              title={particleBg ? '关闭 3D 粒子流场' : '开启 3D 粒子流场'}
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">{particleBg ? '粒子开' : '粒子关'}</span>
+            </button>
+
             {activeModule === 'overview' && (
               <>
                 <span className="w-px h-3.5 bg-slate-900/10 dark:bg-white/10" />
@@ -618,7 +648,7 @@ export const SceneCanvas: React.FC = () => {
       {!inspectedComponent && (
         <div className="hidden lg:flex absolute bottom-14 left-3 glass-panel border rounded-full px-2.5 py-1 items-center gap-1.5 text-[10px] text-slate-600 dark:text-slate-300 z-20 pointer-events-none">
           <MousePointerClick className="w-3 h-3 text-blue-600 dark:text-sky-400" />
-          <span>点击场景中任意 3D 模块，或轻扫背景体验流体波纹</span>
+          <span>点击任意 3D 模块检视考点 · 移动鼠标搅动粒子流场与流体波纹</span>
         </div>
       )}
 

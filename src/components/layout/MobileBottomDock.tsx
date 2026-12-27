@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, Compass, FlaskConical, HelpCircle } from 'lucide-react';
+import { BookOpen, FlaskConical, HelpCircle } from 'lucide-react';
 import { useAppStore } from '../../store/useAppStore';
 
 export const MobileBottomDock: React.FC = () => {
@@ -38,13 +38,18 @@ export const MobileBottomDock: React.FC = () => {
 
         <button
           onClick={() => setActiveModule('grand_408', 'lab')}
-          className={`flex-1 h-11 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold ${
+          className={`flex-1 h-11 rounded-xl flex flex-col items-center justify-center gap-1 text-[10px] font-semibold ${
             isGrand
-              ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-soft'
-              : 'text-indigo-600 dark:text-indigo-300 hover:bg-indigo-500/10'
+              ? 'bg-[#111418] text-white dark:bg-[#eceff4] dark:text-[#0a0c10]'
+              : 'text-[#111418] dark:text-[#eceff4] hover:bg-slate-900/[0.05] dark:hover:bg-white/[0.07]'
           }`}
         >
-          <Compass className="w-4 h-4" />
+          <span className="grid grid-cols-2 gap-[2px]" aria-hidden="true">
+            <span className={`w-[5px] h-[5px] rounded-full ${isGrand ? 'bg-[#60a5fa] dark:bg-[#1d4ed8]' : 'bg-[#1d4ed8] dark:bg-[#60a5fa]'}`} />
+            <span className={`w-[5px] h-[5px] rounded-full ${isGrand ? 'bg-[#34d399] dark:bg-[#047857]' : 'bg-[#047857] dark:bg-[#34d399]'}`} />
+            <span className={`w-[5px] h-[5px] rounded-full ${isGrand ? 'bg-[#a78bfa] dark:bg-[#6d28d9]' : 'bg-[#6d28d9] dark:bg-[#a78bfa]'}`} />
+            <span className={`w-[5px] h-[5px] rounded-full ${isGrand ? 'bg-[#fbbf24] dark:bg-[#b45309]' : 'bg-[#b45309] dark:bg-[#fbbf24]'}`} />
+          </span>
           <span>四科全景</span>
         </button>
 

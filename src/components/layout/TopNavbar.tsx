@@ -6,7 +6,6 @@ import {
   PanelLeft,
   PanelRight,
   Search,
-  Sparkles,
   Sun,
 } from 'lucide-react';
 import { useAppStore } from '../../store/useAppStore';
@@ -44,6 +43,16 @@ const ProgressRing: React.FC<{ pct: number }> = ({ pct }) => {
     </svg>
   );
 };
+
+/** Bespoke 2x2 four-subject dot matrix icon */
+const FourDotIcon: React.FC<{ inverted?: boolean }> = ({ inverted }) => (
+  <span className="grid grid-cols-2 gap-[2px] shrink-0" aria-hidden="true">
+    <span className={`w-[4.5px] h-[4.5px] rounded-full ${inverted ? 'bg-[#60a5fa] dark:bg-[#1d4ed8]' : 'bg-[#1d4ed8] dark:bg-[#60a5fa]'}`} />
+    <span className={`w-[4.5px] h-[4.5px] rounded-full ${inverted ? 'bg-[#34d399] dark:bg-[#047857]' : 'bg-[#047857] dark:bg-[#34d399]'}`} />
+    <span className={`w-[4.5px] h-[4.5px] rounded-full ${inverted ? 'bg-[#a78bfa] dark:bg-[#6d28d9]' : 'bg-[#6d28d9] dark:bg-[#a78bfa]'}`} />
+    <span className={`w-[4.5px] h-[4.5px] rounded-full ${inverted ? 'bg-[#fbbf24] dark:bg-[#b45309]' : 'bg-[#b45309] dark:bg-[#fbbf24]'}`} />
+  </span>
+);
 
 const IconButton: React.FC<
   React.ButtonHTMLAttributes<HTMLButtonElement> & { active?: boolean }
@@ -118,9 +127,9 @@ export const TopNavbar: React.FC = () => {
         </IconButton>
 
         <div className="flex items-center gap-2 min-w-0">
-          <div className="relative w-7 h-7 rounded-[9px] bg-slate-900 dark:bg-white flex items-center justify-center shadow-soft shrink-0">
-            <span className="font-mono text-[10px] font-bold tracking-tight text-white dark:text-slate-900">408</span>
-            <span className="absolute -right-0.5 -bottom-0.5 w-2 h-2 rounded-full bg-accent ring-2 ring-white dark:ring-[#0c0f16] transition-colors duration-500" />
+          <div className="relative w-7 h-7 rounded-[8px] bg-[#111418] dark:bg-[#eceff4] flex items-center justify-center shrink-0">
+            <span className="font-mono text-[10px] font-bold tracking-tight text-white dark:text-[#0a0c10]">408</span>
+            <span className="absolute -right-0.5 -bottom-0.5 w-2 h-2 rounded-full bg-accent ring-2 ring-[var(--app-bg)] transition-colors duration-500" />
           </div>
           <div className="leading-tight min-w-0">
             <div className="text-[12.5px] sm:text-[13px] font-semibold tracking-tight text-slate-900 dark:text-white whitespace-nowrap truncate">
@@ -145,8 +154,8 @@ export const TopNavbar: React.FC = () => {
           <span
             className={`absolute top-[3px] bottom-[3px] rounded-[8px] transition-all duration-500 ease-out-expo ${
               isGrand
-                ? 'bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 shadow-[0_4px_14px_-4px_rgba(99,102,241,0.6)]'
-                : 'bg-white dark:bg-white/[0.12] shadow-soft'
+                ? 'bg-[#111418] dark:bg-[#eceff4] shadow-soft'
+                : 'bg-white dark:bg-white/[0.12] border border-black/[0.04] dark:border-white/[0.06] shadow-soft'
             }`}
             style={{ left: indicator.left, width: indicator.width }}
           />
@@ -180,11 +189,13 @@ export const TopNavbar: React.FC = () => {
           }}
           onClick={() => setActiveModule('grand_408', 'lab')}
           className={`relative z-10 h-7 px-3 rounded-[8px] text-[12px] font-semibold whitespace-nowrap inline-flex items-center gap-1.5 ${
-            isGrand ? 'text-white' : 'text-indigo-600 hover:text-indigo-700 dark:text-indigo-300 dark:hover:text-indigo-200'
+            isGrand
+              ? 'text-white dark:text-[#0a0c10]'
+              : 'text-[#111418] hover:text-black dark:text-[#eceff4] dark:hover:text-white'
           }`}
           title="408 四科融汇 3D 全景：150ms 搜索的一生"
         >
-          <Sparkles className="w-3.5 h-3.5" />
+          <FourDotIcon inverted={isGrand} />
           四科全景
         </button>
       </nav>

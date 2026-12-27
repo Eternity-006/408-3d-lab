@@ -357,6 +357,7 @@ interface AppStoreState {
   theme: ThemeMode;
   showLabels: boolean;
   fluidBg: boolean;
+  particleBg: boolean;
   explodedView: boolean;
   isPlaying: boolean;
   leftCollapsed: boolean;
@@ -420,6 +421,7 @@ interface AppStoreState {
   toggleTheme: () => void;
   setShowLabels: (v: boolean) => void;
   setFluidBg: (v: boolean) => void;
+  setParticleBg: (v: boolean) => void;
   setExplodedView: (v: boolean) => void;
   setIsPlaying: (v: boolean) => void;
   setLeftCollapsed: (v: boolean) => void;
@@ -516,6 +518,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   theme: persisted.theme ?? 'light',
   showLabels: true,
   fluidBg: true,
+  particleBg: true,
   explodedView: false,
   isPlaying: true,
   leftCollapsed: isCompactViewportInit,
@@ -735,6 +738,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     }),
   setShowLabels: (v) => set({ showLabels: v }),
   setFluidBg: (v) => set({ fluidBg: v }),
+  setParticleBg: (v) => set({ particleBg: v }),
   setExplodedView: (v) => set({ explodedView: v }),
   setIsPlaying: (v) => set({ isPlaying: v }),
   setLeftCollapsed: (v) => set({ leftCollapsed: v }),

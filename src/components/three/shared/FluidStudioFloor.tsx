@@ -210,11 +210,11 @@ export const FluidStudioFloor: React.FC<FluidStudioFloorProps> = ({
   }, [geometry, material]);
 
   // Smooth theme & subject color targets updated without re-creating shader
-  const targetBase = useRef(new THREE.Color(isDark ? '#0b1019' : '#eaeef4'));
+  const targetBase = useRef(new THREE.Color(isDark ? '#0a0c10' : '#ecefe9'));
   const targetAccent = useRef(new THREE.Color(accentHex));
 
   useEffect(() => {
-    targetBase.current.set(isDark ? '#0b1019' : '#eaeef4');
+    targetBase.current.set(isDark ? '#0a0c10' : '#ecefe9');
     targetAccent.current.set(accentHex);
     material.uniforms.uIsDark.value = isDark ? 1 : 0;
   }, [isDark, accentHex, material]);

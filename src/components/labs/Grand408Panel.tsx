@@ -7,7 +7,6 @@ import {
   Play,
   SkipBack,
   SkipForward,
-  Sparkles,
   Video,
 } from 'lucide-react';
 import { useAppStore } from '../../store/useAppStore';
@@ -53,12 +52,17 @@ export const Grand408Panel: React.FC = () => {
       {/* Live 4-Subject Synergy Activation Strip */}
       <div className="rounded-xl bg-white/85 dark:bg-white/[0.03] shadow-hairline dark:ring-1 dark:ring-white/[0.07] p-3 space-y-2">
         <div className="flex items-center justify-between">
-          <span className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-slate-400 dark:text-slate-500 flex items-center gap-1.5">
-            <Sparkles className="w-3 h-3 text-indigo-500 dark:text-indigo-400" />
+          <span className="text-[10.5px] font-mono font-semibold uppercase tracking-[0.06em] text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
             四科实时激活状态
           </span>
           {isSynergy && (
-            <span className="text-[9.5px] font-semibold px-2 py-0.5 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 text-white animate-scale-in">
+            <span className="inline-flex items-center gap-1.5 text-[9.5px] font-mono font-semibold px-2 py-0.5 rounded-full border border-slate-900/15 dark:border-white/20 bg-white/70 dark:bg-white/[0.06] text-[#111418] dark:text-[#eceff4] animate-scale-in">
+              <span className="grid grid-cols-2 gap-[1.5px]" aria-hidden="true">
+                <span className="w-1 h-1 rounded-full bg-[#1d4ed8] dark:bg-[#60a5fa]" />
+                <span className="w-1 h-1 rounded-full bg-[#047857] dark:bg-[#34d399]" />
+                <span className="w-1 h-1 rounded-full bg-[#6d28d9] dark:bg-[#a78bfa]" />
+                <span className="w-1 h-1 rounded-full bg-[#b45309] dark:bg-[#fbbf24]" />
+              </span>
               跨科联动 ×{step.subjects.length}
             </span>
           )}
@@ -155,7 +159,7 @@ export const Grand408Panel: React.FC = () => {
           </button>
           <button
             onClick={() => updateGrand({ autoPlay: !autoPlay })}
-            className="flex-1 h-9 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white hover:opacity-95 font-semibold flex items-center justify-center gap-1.5 shadow-[0_6px_16px_-6px_rgba(99,102,241,0.7)] sheen"
+            className="flex-1 h-9 rounded-xl bg-[#111418] dark:bg-[#eceff4] text-white dark:text-[#0a0c10] hover:opacity-90 font-semibold flex items-center justify-center gap-1.5"
           >
             {autoPlay ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
             {autoPlay ? '暂停四科漫游' : '自动漫游 150ms'}
